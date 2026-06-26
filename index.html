@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sweet treat ✨</title>
+    <!-- مكتبة القصاصات الملونة الاحترافية -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #ffeef2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #4a4a4a;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        h2 { color: #d63384; margin-top: 0; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ffcad4;
+            border-radius: 10px;
+            outline: none;
+            font-size: 16px;
+            text-align: center;
+        }
+        input:focus { border-color: #d63384; }
+        button {
+            background-color: #d63384;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        button:hover { background-color: #b8266e; }
+        .hint {
+            font-size: 14px;
+            color: #6c757d;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+        
+        /* إخفاء الصفحات بالترتيب */
+        #question-page, #final-page { display: none; }
+        
+        .flower {
+            font-size: 80px;
+            margin: 10px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+            min-height: 150px;
+        }
+        #yes-btn { background-color: #28a745; }
+        #yes-btn:hover { background-color: #218838; }
+        #no-btn { background-color: #dc3545; }
+        #no-btn:hover { background-color: #c82333; }
+
+        /* تصميم الكوبونات */
+        .coupon-container {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .coupon {
+            background: #fff0f3;
+            border: 2px dashed #ffb3c1;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: right;
+            position: relative;
+        }
+        .coupon h3 { margin: 0 0 5px 0; color: #ff4d6d; font-size: 16px; }
+        .coupon p { margin: 0 0 10px 0; font-size: 14px; color: #5c5c5c; line-height: 1.4; }
+        .coupon-icon { position: absolute; left: 15px; top: 20px; font-size: 24px; }
+        
+        /* زر تشغيل الأغنية الخاص داخل الكوبون */
+        .music-btn {
+            background-color: #ff4d6d;
+            font-size: 13px;
+            padding: 6px 15px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .music-btn:hover { background-color: #e03a59; }
+
+        /* تصميم صندوق الرسالة الطويلة */
+        .special-letter {
+            background-color: #fffafb;
+            border: 1px solid #ffe3e8;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 25px;
+            text-align: right;
+            box-shadow: inset 0 0 10px rgba(255, 179, 193, 0.1);
+        }
+        .special-letter h3 {
+            color: #d63384;
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 2px solid #ffcad4;
+            padding-bottom: 8px;
+            display: inline-block;
+        }
+        .special-letter p {
+            font-size: 15px;
+            color: #4a4a4a;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. صفحة تسجيل الدخول واللغز -->
+    <div class="container" id="login-page">
+        <h2>بوابة السر 🔐</h2>
+        <p>أدخل اسم المستخدم وحل لغز الكلمات المتقطعة للحصول على كلمة السر!</p>
+        
+        <div class="hint">
+            <strong>لغز كلمة السر:</strong>ر - و - د - ة
+        </div>
+
+        <input type="text" id="username" placeholder="اسم المستخدم">
+        <input type="password" id="password" placeholder="كلمة السر المحلولة">
+        <button onclick="checkLogin()">دخول ✨</button>
+        <p id="error-msg" style="color: red; font-size: 14px; margin-top: 10px;"></p>
+    </div>
+
+    <!-- 2. صفحة السؤال والوردة -->
+    <div class="container" id="question-page">
+        <div class="flower">🌹</div>
+        <h2>هل تقبلين هذه الوردة؟</h2>
+        
+        <div class="buttons-container">
+            <button id="yes-btn" onclick="celebrate()">نعم</button>
+            <button id="no-btn" onclick="shrinkNo()">لا</button>
+        </div>
+    </div>
+
+    <!-- 3. الصفحة النهائية (كوبونات الهدايا، الأغنية، والرسالة) -->
+    <div class="container" id="final-page">
+        <h2>ياااا هلااا! 🎉💖</h2>
+        <p>بما أنكِ وافقتِ على الوردة، إليكِ هداياكِ الخاصة جداً والمقربة لقلبي:</p>
+        
+        <div class="coupon-container">
+            <!-- الكوبون الأول -->
+            <div class="coupon">
+                <h3>كوبون عزومة سوشي 🍣</h3>
+                <p>هذا الكوبون يمنحكِ تجربة أفضل أنواع السوشي الفاخرة وتجربة مميزة على حسابي بالكامل!</p>
+                <div class="coupon-icon">✨</div>
+            </div>
+
+            <!-- الكوبون الثاني -->
+            <div class="coupon">
+                <h3>كوبون الفزعة وسماع الدراما 🗣️</h3>
+                <p>صالح للاستخدام عندما تحتاجين لشخص يسمع قصصكِ الطويلة بدون أي تذمر.</p>
+                <div class="coupon-icon">🎟️</div>
+            </div>
+
+            <!-- الكوبون الثالث: كوبون الأغنية المشترك -->
+            <div class="coupon">
+                <h3>Song just like us 🎵</h3>
+                <p>أول أغنية أهديتكِ إياها.. اضغطي على الزر بالأسفل لتستمعي لها وتستعيدي الذكريات الجميلة التي جمعتنا معاً.</p>
+                <div class="coupon-icon">❤️</div>
+                
+                <!-- ملف الصوت المخفي -->
+                <audio id="mySong" src="song.mp3"></audio>
+                <!-- زر التحكم بالصوت -->
+                <button class="music-btn" id="audio-btn" onclick="toggleAudio()">تشغيل الأغنية 🎧</button>
+            </div>
+        </div>
+
+        <!-- صندوق الرسالة الطويلة تم نقله هنا ليكون داخل الصفحة الثالثة وبتنسيق صحيح -->
+        <div class="special-letter">
+            <h3>رسالة تهديها روحي إليكِ! ✉️</h3>
+            <p>أتمنى نجحت هدية عيد ميلادك، أدري أنها متأخرة بشهر بس أن تصل أخيراً خير من أن لا تصل…
+أستفتح رِسالتي بنورٍ من إشراقة ابتسامتك.. اسمحي لي بالتغزل بكل حرف من حروفك كأَبْلَهٍ من الجاهلية لا يعترف إلا بخيله ومُدوناته حول حب قلبه، ألا يحق لي بأن أصبح أسوأ منه؟
+فصاحتي لا يكتبها سوى قلبٌ استبصر بنورٍ من الأمل فُتح بآخر ممر معتم، وأنا أراكِ أملي حتى لو شقّ عليّ وصوله.
+أحبكِ ولكن الحب أصغر من أن يصف مقداره لكِ.</p>
+        </div>
+    </div>
+
+    <script>
+        const correctUsername = "zozi"; 
+        const correctPassword = "وردة"; 
+
+        let yesScale = 1;
+        let noScale = 1;
+
+        function checkLogin() {
+            const userInp = document.getElementById('username').value.trim();
+            const passInp = document.getElementById('password').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+
+            if (userInp === correctUsername && passInp === correctPassword) {
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('question-page').style.display = 'block';
+            } else {
+                errorMsg.innerText = "الاسم أو كلمة السر غير صحيحة، حاولي مجدداً! 🧐";
+            }
+        }
+
+        function shrinkNo() {
+            yesScale += 0.3;
+            noScale -= 0.15;
+            if (noScale < 0.2) noScale = 0.2; 
+
+            document.getElementById('yes-btn').style.transform = `scale(${yesScale})`;
+            document.getElementById('no-btn').style.transform = `scale(${noScale})`;
+        }
+
+        function celebrate() {
+            var duration = 4 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+
+            setTimeout(function() {
+                document.getElementById('question-page').style.display = 'none';
+                document.getElementById('final-page').style.display = 'block';
+            }, 1500);
+        }
+
+        function toggleAudio() {
+            const song = document.getElementById('mySong');
+            const btn = document.getElementById('audio-btn');
+            
+            if (song.paused) {
+                song.play();
+                btn.innerText = "إيقاف مؤقت ⏸️";
+                btn.style.backgroundColor = "#6c757d"; 
+            } else {
+                song.pause();
+                btn.innerText = "تشغيل الأغنية 🎧";
+                btn.style.backgroundColor = "#ff4d6d"; 
+            }
+        }
+    </script>
+</body>
+</html>
